@@ -1,107 +1,221 @@
-# Experiment 4: Aggregate Functions, Group By and Having Clause
+# Experiment 9: PL/SQL – Procedures and Functions
 
 ## AIM
-To study and implement aggregate functions, GROUP BY, and HAVING clause with suitable examples.
+To understand and implement procedures and functions in PL/SQL for performing various operations such as calculations, decision-making, and looping.
+
+---
 
 ## THEORY
 
-### Aggregate Functions
-These perform calculations on a set of values and return a single value.
+PL/SQL (Procedural Language/SQL) extends SQL by adding procedural constructs like variables, conditions, loops, procedures, and functions. Procedures and functions are subprograms that help modularize the code and improve reusability.
 
-- **MIN()** – Smallest value  
-- **MAX()** – Largest value  
-- **COUNT()** – Number of rows  
-- **SUM()** – Total of values  
-- **AVG()** – Average of values
+### **Procedure**
+A PL/SQL **procedure** is a subprogram that performs a specific action. It does not return a value directly but can return values using `OUT` parameters.
 
 **Syntax:**
 ```sql
-SELECT AGG_FUNC(column_name) FROM table_name WHERE condition;
+CREATE OR REPLACE PROCEDURE procedure_name (parameters)
+IS
+BEGIN
+   -- statements
+END;
 ```
-### GROUP BY
-Groups records with the same values in specified columns.
-**Syntax:**
+
+To call the procedure
+
 ```sql
-SELECT column_name, AGG_FUNC(column_name)
-FROM table_name
-GROUP BY column_name;
+EXEC procedure_name(arguments);
 ```
-### HAVING
-Filters the grouped records based on aggregate conditions.
-**Syntax:**
+
+### **Function**
+A PL/SQL **function** is a subprogram that returns a single value using the RETURN keyword.
+
 ```sql
-SELECT column_name, AGG_FUNC(column_name)
-FROM table_name
-GROUP BY column_name
-HAVING condition;
+CREATE OR REPLACE FUNCTION function_name (parameters)
+RETURN datatype
+IS
+BEGIN
+   -- statements
+   RETURN value;
+END;
 ```
 
-**Question 1**
-<img width="1411" height="771" alt="image" src="https://github.com/user-attachments/assets/309acf79-7086-4a21-ad31-a682d799cd82" />
+To call the function:
+
+```sql
+SELECT function_name(arguments) FROM DUAL;
+```
+
+Key Differences:
+
+-A procedure does not return a value, whereas a function must return a value.
+-Functions can be called from SQL queries, procedures cannot (in most cases).
+
+## 1. Write a PL/SQL Procedure to Find the Square of a Number
+
+### Steps:
+- Create a procedure named `find_square`.
+- Declare a parameter to accept a number.
+- Inside the procedure, compute the square of the input number.
+- Use `DBMS_OUTPUT.PUT_LINE` to display the result.
+- Call the procedure with a number as input.
+
+**Expected Output:**  
+Square of 6 is 36
+
+## Query:
+
+```
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE PROCEDURE find_square(n IN NUMBER)
+IS
+    square NUMBER;
+BEGIN
+    square := n * n;
+
+    DBMS_OUTPUT.PUT_LINE('Square of ' || n || ' is ' || square);
+END;
+/
+```
+## Output:
+<img width="992" height="367" alt="image" src="https://github.com/user-attachments/assets/3e3d61f4-2bcc-4d9b-9440-c0417dbf230f" />
 
 
-**Output:**
+## 2. Write a PL/SQL Function to Return the Factorial of a Number
+
+### Steps:
+- Create a function named `get_factorial`.
+- Declare a parameter to accept a number.
+- Use a loop to calculate the factorial.
+- Return the result using the `RETURN` statement.
+- Call the function using a `SELECT` statement or in an anonymous block.
+
+**Expected Output:**  
+Factorial of 5 is 120
+## Query:
+```
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE FUNCTION get_factorial(n IN NUMBER)
+RETURN NUMBER
+IS
+    fact NUMBER := 1;
+BEGIN
+    FOR i IN 1..n
+    LOOP
+        fact := fact * i;
+    END LOOP;
+
+    RETURN fact;
+END;
+/
+```
+## Output:
+<img width="1093" height="387" alt="image" src="https://github.com/user-attachments/assets/b64c99f9-e97e-4d3d-966c-f98d3b04ebb5" />
 
 
-**Question 2**
-<img width="1263" height="778" alt="image" src="https://github.com/user-attachments/assets/b7e1aa7f-b320-4b53-a0e8-f8c0eb0b8abb" />
+## 3. Write a PL/SQL Procedure to Check Whether a Number is Even or Odd
+
+### Steps:
+- Create a procedure named `check_even_odd`.
+- Accept an input parameter.
+- Use the `MOD` function to check if the number is divisible by 2.
+- Display whether it is Even or Odd using `DBMS_OUTPUT.PUT_LINE`.
+
+**Expected Output:**  
+12 is Even
+
+## Query:
+```
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE PROCEDURE check_even_odd(n IN NUMBER)
+IS
+BEGIN
+    IF MOD(n, 2) = 0 THEN
+        DBMS_OUTPUT.PUT_LINE(n || ' is Even');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE(n || ' is Odd');
+    END IF;
+END;
+/
+```
+ ## Output:
+<img width="1060" height="387" alt="WhatsApp Image 2026-09-01 at 2 18 17 PM" src="https://github.com/user-attachments/assets/5e636f52-00fb-43f6-891f-f1f1c9e191bb" />
 
 
-**Output:**
+## 4. Write a PL/SQL Function to Return the Reverse of a Number
 
-**Question 3**
-<img width="1110" height="753" alt="image" src="https://github.com/user-attachments/assets/05ce0d94-b64b-48d8-a807-6df5ea864fdc" />
+### Steps:
+- Create a function named `reverse_number`.
+- Accept an input number as parameter.
+- Use a loop to reverse the digits of the number.
+- Return the reversed number.
+- Call the function and display the output.
 
+**Expected Output:**  
+Reversed number of 1234 is 4321
 
-**Output:**
+## Query:
+```
+SET SERVEROUTPUT ON;
 
-**Question 4**
-<img width="1071" height="597" alt="image" src="https://github.com/user-attachments/assets/8f2ee56c-8dff-400f-b5b0-0e0ee08b0dcf" />
+CREATE OR REPLACE FUNCTION reverse_number(n IN NUMBER)
+RETURN NUMBER
+IS
+    num NUMBER := n;
+    rev NUMBER := 0;
+    digit NUMBER;
+BEGIN
+    WHILE num > 0
+    LOOP
+        digit := MOD(num, 10);
+        rev := rev * 10 + digit;
+        num := TRUNC(num / 10);
+    END LOOP;
 
-
-**Output:**
-
-
-**Question 5**
-<img width="1172" height="612" alt="image" src="https://github.com/user-attachments/assets/7a5dadd0-25a6-45de-9f90-b07680c2407c" />
-
-
-**Output:**
-
-![Output5](output.png)
-
-**Question 6**
-<img width="978" height="572" alt="image" src="https://github.com/user-attachments/assets/9254e5d1-dd34-4d6f-970f-f319f7c2fff0" />
-
-
-**Output:**
-
-**Question 7**
-<img width="1225" height="610" alt="image" src="https://github.com/user-attachments/assets/df0f740c-4a79-4127-963b-5d8a527564a7" />
-
-
-**Output:**
-
-
-**Question 8**
-<img width="1385" height="657" alt="image" src="https://github.com/user-attachments/assets/779d69fd-8417-400a-b2d9-3952a1021d15" />
+    RETURN rev;
+END;
+/
+```
+## Output:
+<img width="1055" height="383" alt="image" src="https://github.com/user-attachments/assets/ccc245bd-dee2-40f9-a05c-3c214d87a4d8" />
 
 
-**Output:**
+## 5. Write a PL/SQL Procedure to Display the Multiplication Table of a Number
 
+### Steps:
+- Create a procedure named `print_table`.
+- Accept an input number.
+- Use a loop from 1 to 10 to multiply the input number.
+- Display the multiplication results using `DBMS_OUTPUT.PUT_LINE`.
 
-**Question 9**
-<img width="1377" height="606" alt="image" src="https://github.com/user-attachments/assets/7863ad9e-64da-4858-b066-84691fdb6b8b" />
+**Expected Output:**  
+Multiplication table of 5:  
+5 x 1 = 5  
+5 x 2 = 10  
+5 x 3 = 15  
+...  
+5 x 10 = 50
+## Query:
+```
+SET SERVEROUTPUT ON;
 
+CREATE OR REPLACE PROCEDURE print_table(n IN NUMBER)
+IS
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('Multiplication table of ' || n || ':');
 
-**Output:**
-
-
-**Question 10**
-<img width="1410" height="605" alt="image" src="https://github.com/user-attachments/assets/b4f77438-eced-4168-8ba5-bd499af6ac15" />
-
-
-
+    FOR i IN 1..10
+    LOOP
+        DBMS_OUTPUT.PUT_LINE(n || ' x ' || i || ' = ' || (n * i));
+    END LOOP;
+END;
+/
+```
+**Output:
+<img width="925" height="392" alt="image" src="https://github.com/user-attachments/assets/3adb746f-f57e-4cf4-9763-d1853facf73f" />
 
 ## RESULT
-Thus, the SQL queries to implement aggregate functions, GROUP BY, and HAVING clause have been executed successfully.
+Thus, the PL/SQL programs using procedures and functions were written, compiled, and executed successfully.
